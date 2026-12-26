@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <title>Checkout - Evara</title>
+  </head>
+  <body>
+    <header class="header">
+      <nav class="nav container">
+        <a href="index.html" class="nav__logo">
+          <img src="assets/img/logo.svg" alt="Evara" class="nav__logo-img" />
+        </a>
+        <ul class="nav__list">
+          <li class="nav__item"><a href="index.html" class="nav__link">Home</a></li>
+          <li class="nav__item"><a href="shop.html" class="nav__link">Shop</a></li>
+          <li class="nav__item"><a href="cart.html" class="nav__link">Cart ({{ cart_count }})</a></li>
+          <li class="nav__item"><a href="accounts.html" class="nav__link">My Account</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="main container section--lg">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <p style="padding: 10px 15px; border-radius: 5px; margin-bottom: 15px; color: #fff; background: {{ '#e74c3c' if category == 'error' else '#088178' }};">
+            {{ message }}
+          </p>
+        {% endfor %}
+      {% endwith %}
+
+      <h2 class="section__title">Checkout</h2>
+
+      {% if items %}
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; align-items: start;">
+        <!-- DELIVERY & PAYMENT FORM -->
+        <form action="/checkout.html" method="POST" class="form grid">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+
+          <h3>1. Delivery Address</h3>
+          <textarea
+            name="address"
+            placeholder="Full Name, Street Address, City, State, PIN Code, Phone..."
+            class="form__input"
+            rows="4"
+            required
+          ></textarea>
+
+          <h3 style="margin-top: 10px;">2. Select Payment Method</h3>
+
+          <label style="display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid #cce7d0; border-radius: 6px; cursor: pointer;">
+            <input type="radio" name="payment_method" value="COD" checked onchange="togglePaymentFields()" />
+            <span><strong>Cash on Delivery (COD)</strong> — Pay when your order arrives</span>
+          </label>
+
+          <label style="display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid #cce7d0; border-radius: 6px; cursor: pointer;">
+            <input type="radio" name="payment_method" value="UPI" onchange="togglePaymentFields()" />
+            <span><strong>UPI</strong> — GPay, PhonePe, Paytm, BHIM</span>
+          </label>
+          <div id="upi-box" style="display: none; padding-left: 10px;">
+            <input type="text" name="upi_id" placeholder="Enter UPI ID (e.g. yourname@okicici)" class="form__input" />
+          </div>
+
+          <label style="display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid #cce7d0; border-radius: 6px; cursor: pointer;">
+            <input type="radio" name="payment_method" value="Card" onchange="togglePaymentFields()" />
+            <span><strong>Credit / Debit Card</strong> — Visa, Mastercard, RuPay</span>
+          </label>
+          <div id="card-box" style="display: none; padding-left: 10px; gap: 10px;" class="grid">
+            <input type="text" name="card_number" maxlength="19" placeholder="Card Number (16 digits)" class="form__input" />
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <input type="text" name="card_expiry" maxlength="5" placeholder="MM/YY" class="form__input" />
+              <input type="password" name="card_cvv" maxlength="4" placeholder="CVV" class="form__input" />
+            </div>
+          </div>
+          
+          <h3 style="margin-top: 10px;">3. Promo Code (Optional)</h3>
+<input
+  type="text"
+  name="coupon_code"
+  placeholder="Try SAVE10 or FLAT20"
+  class="form__input"
+/>
+
+          <div class="form__btn" style="margin-top: 10px;">
+            <button type="submit" class="btn">Pay &amp; Place Order (${{ "%.2f"|format(total) }})</button>
+          </div>
+        </form>
+
+        <!-- ORDER SUMMARY -->
+        <div style="border: 1px solid #cce7d0; border-radius: 8px; padding: 20px;">
+          <h3 style="margin-bottom: 15px;">Order Summary</h3>
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 15px;">
+            {% for i in items %}
+            <tr style="border-bottom: 1px solid #eee;">
+              <td style="padding: 8px 0;">{{ i.name }} &times; {{ i.quantity }}</td>
+              <td style="padding: 8px 0; text-align: right;">${{ "%.2f"|format(i.price * i.quantity) }}</td>
+            </tr>
+            {% endfor %}
+            <tr>
+              <td style="padding: 12px 0;"><strong>Total Payable</strong></td>
+              <td style="padding: 12px 0; text-align: right; color: #088178; font-size: 1.2rem;">
+                <strong>${{ "%.2f"|format(total) }}</strong>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+      {% else %}
+        <p>Your cart is empty. <a href="shop.html">Continue shopping</a>.</p>
+      {% endif %}
+    </main>
+
+    <script>
+      function togglePaymentFields() {
+        const selected = document.querySelector('input[name="payment_method"]:checked')?.value;
+        document.getElementById("upi-box").style.display = selected === "UPI" ? "block" : "none";
+        document.getElementById("card-box").style.display = selected === "Card" ? "grid" : "none";
+      }
+    </script>
+  </body>
+</html>

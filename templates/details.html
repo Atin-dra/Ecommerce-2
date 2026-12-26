@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <title>{{ product.name if product else 'Product' }} - Evara</title>
+  </head>
+  <body>
+    <header class="header">
+      <nav class="nav container">
+        <a href="index.html" class="nav__logo"><img src="assets/img/logo.svg" alt="Evara" class="nav__logo-img" /></a>
+        <ul class="nav__list">
+          <li class="nav__item"><a href="index.html" class="nav__link">Home</a></li>
+          <li class="nav__item"><a href="shop.html" class="nav__link">Shop</a></li>
+          <li class="nav__item"><a href="cart.html" class="nav__link">Cart ({{ cart_count }})</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="main container section--lg">
+      {% if product %}
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; align-items: center;">
+        <div><img src="{{ product.image }}" alt="{{ product.name }}" style="width: 100%; border-radius: 10px;" /></div>
+        <div>
+          <span class="product__category">{{ product.category }}</span>
+          <h2 style="font-size: 2rem; margin: 10px 0;">{{ product.name }}</h2>
+          <p style="font-size: 1.5rem; color: #088178; margin-bottom: 15px;">
+            ${{ product.price }}
+            {% if product.old_price %}<span style="color: #999; text-decoration: line-through; font-size: 1rem;">${{ product.old_price }}</span>{% endif %}
+          </p>
+          <p style="margin-bottom: 20px;">{{ product.description }}</p>
+          <form action="/cart/add/{{ product.id }}" method="POST" style="display: flex; gap: 10px; align-items: center; margin-bottom: 15px;">
+            <input type="number" name="quantity" value="1" min="1" class="form__input" style="width: 80px;" />
+            <button type="submit" class="btn">Add to Cart</button>
+          </form>
+          <form action="/wishlist/add/{{ product.id }}" method="POST" style="display: inline;">
+            <button type="submit" class="btn btn--sm">Save to Wishlist</button>
+          </form>
+        </div>
+      </div>
+      {% else %}
+        <p>Product not found.</p>
+      {% endif %}
+    </main>
+  </body>
+</html>

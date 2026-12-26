@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/uicons-regular-straight/css/uicons-regular-straight.css" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <title>Shop - Evara</title>
+  </head>
+  <body>
+    <header class="header">
+      <nav class="nav container">
+        <a href="index.html" class="nav__logo"><img src="assets/img/logo.svg" alt="Evara" class="nav__logo-img" /></a>
+        <div class="nav__menu">
+          <ul class="nav__list">
+            <li class="nav__item"><a href="index.html" class="nav__link">Home</a></li>
+            <li class="nav__item"><a href="shop.html" class="nav__link active-link">Shop</a></li>
+            <li class="nav__item"><a href="accounts.html" class="nav__link">My Account</a></li>
+            <li class="nav__item"><a href="compare.html" class="nav__link">Compare ({{ compare_count }})</a></li>
+          </ul>
+          <form action="shop.html" method="GET" class="header__search">
+            <input type="text" name="q" value="{{ q }}" placeholder="Search for items..." class="form__input" />
+            <button type="submit" class="search__btn"><img src="assets/img/search.png" alt="Search" /></button>
+          </form>
+        </div>
+        <div class="header__user-actions">
+          <a href="wishlist.html" class="header__action-btn"><img src="assets/img/icon-heart.svg" alt="" /><span class="count">{{ wishlist_count }}</span></a>
+          <a href="cart.html" class="header__action-btn"><img src="assets/img/icon-cart.svg" alt="" /><span class="count">{{ cart_count }}</span></a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="main container section--lg">
+      <div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="shop.html" class="btn {{ 'btn--sm' if active_category else '' }}">All</a>
+        {% for cat in categories %}
+          <a href="shop.html?category={{ cat }}" class="btn btn--sm" style="{{ 'opacity: 0.7;' if active_category != cat else '' }}">{{ cat }}</a>
+        {% endfor %}
+      </div>
+       
+      <form action="shop.html" method="GET" style="display: flex; gap: 10px; align-items: center; margin-bottom: 20px;">
+  {% if q %}<input type="hidden" name="q" value="{{ q }}" />{% endif %}
+  {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}" />{% endif %}
+  <select name="sort" class="form__input" style="width: auto;" onchange="this.form.submit()">
+    <option value="newest" {{ 'selected' if sort == 'newest' else '' }}>Sort: Newest</option>
+    <option value="price_asc" {{ 'selected' if sort == 'price_asc' else '' }}>Price: Low to High</option>
+    <option value="price_desc" {{ 'selected' if sort == 'price_desc' else '' }}>Price: High to Low</option>
+  </select>
+</form>
+
+      <div class="products__container grid">
+        {% for p in products %}
+        <div class="product__item">
+          <div class="product__banner">
+            <a href="details.html?id={{ p.id }}" class="product__images">
+              <img src="{{ p.image }}" alt="{{ p.name }}" class="product__img default" />
+              <img src="{{ p.image_hover }}" alt="{{ p.name }}" class="product__img hover" />
+            </a>
+            <div class="product__actions">
+              <a href="details.html?id={{ p.id }}" class="action__btn" aria-label="Quick view"><i class="fi fi-rs-eye"></i></a>
+              <form action="/wishlist/add/{{ p.id }}" method="POST" style="display:inline;"><button type="submit" class="action__btn" aria-label="Wishlist"><i class="fi fi-rs-heart"></i></button></form>
+              <form action="/compare/add/{{ p.id }}" method="POST" style="display:inline;"><button type="submit" class="action__btn" aria-label="Compare"><i class="fi fi-rs-shuffle"></i></button></form>
+            </div>
+            {% if p.badge %}<div class="product__badge light-pink">{{ p.badge }}</div>{% endif %}
+          </div>
+          <div class="product__content">
+            <span class="product__category">{{ p.category }}</span>
+            <a href="details.html?id={{ p.id }}"><h3 class="product__title">{{ p.name }}</h3></a>
+            <div class="product__price flex">
+              <span class="new__price">${{ p.price }}</span>
+              {% if p.old_price %}<span class="old__price">${{ p.old_price }}</span>{% endif %}
+            </div>
+            <form action="/cart/add/{{ p.id }}" method="POST">
+              <button type="submit" class="action__btn cart__btn" aria-label="Add To Cart"><i class="fi fi-rs-shopping-bag-add"></i></button>
+            </form>
+          </div>
+        </div>
+        {% else %}
+          <p>No products found matching your search.</p>
+        {% endfor %}
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}My Account - Evara{% endblock %}
+
+{% block content %}
+<section class="container section--lg">
+  <h2 class="section__title">Welcome, {{ username }}</h2>
+  <p style="margin-bottom: 25px;">Email: {{ email }}</p>
+  <h3 style="margin-bottom: 15px;">Order History</h3>
+  {% if orders %}
+    <table style="width: 100%; border-collapse: collapse;">
+      <tr style="border-bottom: 1px solid #ddd; text-align: left;">
+        <th style="padding:10px;">Order ID</th>
+        <th style="padding:10px;">Date</th>
+        <th style="padding:10px;">Products</th>
+        <th style="padding:10px;">Total</th>
+        <th style="padding:10px;">Payment</th>
+        <th style="padding:10px;">Status</th>
+        <th style="padding:10px;">Action</th>
+      </tr>
+      {% for o in orders %}
+      <tr style="border-bottom: 1px solid #eee;">
+        <td style="padding:10px;">#{{ o.id }}</td>
+        <td style="padding:10px;">{{ o.created_at }}</td>
+        <td style="padding:10px;">
+          {% for i in o['items'] %}
+            {% if i.resolved_id %}
+              <a href="details.html?id={{ i.resolved_id }}" style="color: #088178; text-decoration: underline;">
+                {{ i.product_name }}
+              </a>
+            {% else %}
+              {{ i.product_name }}
+            {% endif %}
+            (x{{ i.quantity }}){% if not loop.last %}, {% endif %}
+          {% endfor %}
+        </td>
+        <td style="padding:10px;">${{ "%.2f"|format(o.total_amount) }}</td>
+        <td style="padding:10px;">{{ o.payment_method }} ({{ o.payment_status }})</td>
+        <td style="padding:10px;">{{ o.status }}</td>
+        <td style="padding:10px;">
+          {% if o.status == 'Placed' %}
+            <form action="/order/cancel/{{ o.id }}" method="POST" onsubmit="return confirm('Cancel Order #{{ o.id }}?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+              <button type="submit" style="background: #e74c3c; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer;">
+                Cancel
+              </button>
+            </form>
+          {% else %}
+            <span style="color: #999; font-size: 0.9rem;">—</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>You have no orders yet. <a href="shop.html">Start shopping</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

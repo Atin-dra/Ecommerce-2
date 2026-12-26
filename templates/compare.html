@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <title>Compare - Evara</title>
+  </head>
+  <body>
+    <header class="header">
+      <nav class="nav container">
+        <a href="index.html" class="nav__logo"><img src="assets/img/logo.svg" alt="Evara" class="nav__logo-img" /></a>
+        <ul class="nav__list">
+          <li class="nav__item"><a href="index.html" class="nav__link">Home</a></li>
+          <li class="nav__item"><a href="shop.html" class="nav__link">Shop</a></li>
+          <li class="nav__item"><a href="cart.html" class="nav__link">Cart ({{ cart_count }})</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main class="main container section--lg">
+      <h2 class="section__title">Compare Products</h2>
+      {% if items %}
+        <table style="width: 100%; border-collapse: collapse;">
+          <tr>
+            <th style="padding:10px; text-align:left;">Product</th>
+            {% for i in items %}<td style="padding:10px; text-align:center;"><img src="{{ i.image }}" width="100" /><br /><strong>{{ i.name }}</strong></td>{% endfor %}
+          </tr>
+          <tr style="border-top:1px solid #eee;">
+            <th style="padding:10px; text-align:left;">Price</th>
+            {% for i in items %}<td style="padding:10px; text-align:center;">${{ i.price }}</td>{% endfor %}
+          </tr>
+          <tr style="border-top:1px solid #eee;">
+            <th style="padding:10px; text-align:left;">Category</th>
+            {% for i in items %}<td style="padding:10px; text-align:center;">{{ i.category }}</td>{% endfor %}
+          </tr>
+          <tr style="border-top:1px solid #eee;">
+            <th style="padding:10px; text-align:left;">Action</th>
+            {% for i in items %}
+              <td style="padding:10px; text-align:center;">
+                <form action="/cart/add/{{ i.id }}" method="POST"><button type="submit" class="btn btn--sm">Add to Cart</button></form>
+                <a href="/compare/remove/{{ i.id }}" style="color:#e74c3c; display:block; margin-top:6px;">Remove</a>
+              </td>
+            {% endfor %}
+          </tr>
+        </table>
+      {% else %}
+        <p>No products selected for comparison. <a href="shop.html">Browse Shop</a>.</p>
+      {% endif %}
+    </main>
+  </body>
+</html>

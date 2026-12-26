@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <title>Wishlist - Evara</title>
+  </head>
+  <body>
+    <header class="header">
+      <nav class="nav container">
+        <a href="index.html" class="nav__logo">
+          <img src="assets/img/logo.svg" alt="Evara" class="nav__logo-img" />
+        </a>
+        <ul class="nav__list">
+          <li class="nav__item"><a href="index.html" class="nav__link">Home</a></li>
+          <li class="nav__item"><a href="shop.html" class="nav__link">Shop</a></li>
+          <li class="nav__item"><a href="wishlist.html" class="nav__link active-link">Wishlist ({{ wishlist_count }})</a></li>
+          <li class="nav__item"><a href="cart.html" class="nav__link">Cart ({{ cart_count }})</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="main container section--lg">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <p style="padding: 10px; border-radius: 5px; margin-bottom: 15px; color: #fff; background: {{ '#e74c3c' if category == 'error' else '#088178' }};">
+            {{ message }}
+          </p>
+        {% endfor %}
+      {% endwith %}
+
+      <h2 class="section__title">My Wishlist</h2>
+      {% if items %}
+        <table style="width: 100%; border-collapse: collapse;">
+          <tr style="border-bottom: 1px solid #ddd; text-align: left;">
+            <th style="padding: 10px;">Image</th>
+            <th style="padding: 10px;">Product</th>
+            <th style="padding: 10px;">Price</th>
+            <th style="padding: 10px;">Actions</th>
+          </tr>
+          {% for item in items %}
+          <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 10px;">
+              <img src="{{ item.image }}" width="60" alt="{{ item.name }}" />
+            </td>
+            <td style="padding: 10px;">
+              <a href="details.html?id={{ item.product_id }}">{{ item.name }}</a>
+            </td>
+            <td style="padding: 10px;">${{ "%.2f"|format(item.price) }}</td>
+            <td style="padding: 10px;">
+              <form action="/cart/add/{{ item.product_id }}" method="POST" style="display: inline;">
+                <button type="submit" class="btn btn--sm">Add to Cart</button>
+              </form>
+              &nbsp;
+              <a href="/wishlist/remove/{{ item.id }}" style="color: #e74c3c;">Remove</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </table>
+      {% else %}
+        <p>Your wishlist is empty. <a href="shop.html">Browse products</a>.</p>
+      {% endif %}
+    </main>
+  </body>
+</html>

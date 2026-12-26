@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Seller Dashboard - Evara{% endblock %}
+
+{% block content %}
+<section class="container section--lg">
+  {% if role not in ('seller', 'admin') %}
+    <div style="max-width: 500px; margin: 40px auto; text-align: center; padding: 30px; border: 1px solid #ddd; border-radius: 8px;">
+      <h2 class="section__title">Become a Seller</h2>
+      <p style="margin: 15px 0 25px;">Enable Seller Mode on your account to list products, manage stock, and track orders.</p>
+      <form action="/become-seller" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button type="submit" style="background: #088178; color: #fff; border: none; padding: 12px 24px; border-radius: 4px; cursor: pointer;">
+          Enable Seller Mode
+        </button>
+      </form>
+    </div>
+  {% else %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 35px;">
+      <!-- List a New Product -->
+      <div>
+        <h2 class="section__title" style="margin-bottom: 15px;">List a New Product</h2>
+        <form action="/sell.html" method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 12px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="text" name="name" placeholder="Product Name" class="form__input" required />
+
+          <select name="category" class="form__input">
+            <option value="T-Shirt">T-Shirt</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Shoes">Shoes</option>
+            <option value="Bags">Bags</option>
+            <option value="Scarf Cap">Scarf Cap</option>
+            <option value="Pillowcase">Pillowcase</option>
+          </select>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+            <input type="number" step="0.01" name="price" placeholder="Price ($)" class="form__input" required />
+            <input type="number" step="0.01" name="old_price" placeholder="Old Price" class="form__input" />
+            <input type="number" name="stock" value="10" min="0" placeholder="Stock" class="form__input" />
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <select name="tag" class="form__input">
+              <option value="new">New Added</option>
+              <option value="featured">Featured</option>
+              <option value="popular">Popular</option>
+            </select>
+            <input type="text" name="badge" value="New" placeholder="Badge (e.g. Hot, -20%)" class="form__input" />
+          </div>
+
+          <textarea name="description" rows="4" placeholder="Describe your product..." class="form__input" required></textarea>
+
+          <div>
+            <label style="display: block; margin-bottom: 6px; font-size: 0.9rem;">Product Image (PNG, JPG, WEBP, max 5 MB):</label>
+            <input type="file" name="image" accept=".png,.jpg,.jpeg,.webp" class="form__input" />
+          </div>
+
+          <button type="submit" style="background: #088178; color: #fff; border: none; padding: 12px 20px; border-radius: 4px; cursor: pointer; align-self: flex-start;">
+            Publish Listing
+          </button>
+        </form>
+      </div>
+
+      <!-- My Active Listings -->
+      <div>
+        <h2 class="section__title" style="margin-bottom: 15px;">My Active Listings ({{ my_products|length }})</h2>
+        {% if my_products %}
+          <table style="width: 100%; border-collapse: collapse;">
+            <tr style="border-bottom: 1px solid #ddd; text-align: left;">
+              <th style="padding: 8px;">Item</th>
+              <th style="padding: 8px;">Price / Stock</th>
+              <th style="padding: 8px;">Actions</th>
+            </tr>
+            {% for p in my_products %}
+            <tr style="border-bottom: 1px solid #eee;">
+              <td style="padding: 8px;">
+                <img src="{{ p.image }}" alt="{{ p.name }}" style="width: 45px; height: 45px; object-fit: cover; border-radius: 4px; vertical-align: middle; margin-right: 8px;" />
+                {{ p.name }}
+              </td>
+              <td style="padding: 8px;">
+                <form action="/sell/edit/{{ p.id }}" method="POST" style="display: flex; gap: 6px; align-items: center;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                  <input type="hidden" name="name" value="{{ p.name }}" />
+                  <input type="number" step="0.01" name="price" value="{{ p.price }}" style="width: 70px; padding: 4px;" />
+                  <input type="number" name="stock" value="{{ p.stock }}" min="0" style="width: 55px; padding: 4px;" />
+                  <button type="submit" style="background: #088178; color: #fff; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer;">Save</button>
+                </form>
+              </td>
+              <td style="padding: 8px;">
+                <form action="/sell/delete/{{ p.id }}" method="POST" onsubmit="return confirm('Delete this listing?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                  <button type="submit" style="background: #e74c3c; color: #fff; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer;">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </table>
+        {% else %}
+          <p>You haven't listed any products yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Incoming Orders -->
+    <div style="margin-top: 40px;">
+      <h2 class="section__title" style="margin-bottom: 12px;">Incoming Orders ({{ seller_orders|length }})</h2>
+      {% if seller_orders %}
+        <table style="width: 100%; border-collapse: collapse;">
+          <tr style="border-bottom: 1px solid #ddd; text-align: left;">
+            <th style="padding: 8px;">Order</th>
+            <th style="padding: 8px;">Product</th>
+            <th style="padding: 8px;">Buyer &amp; Address</th>
+            <th style="padding: 8px;">Payment</th>
+            <th style="padding: 8px;">Status</th>
+          </tr>
+          {% for so in seller_orders %}
+          <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 8px;">#{{ so.order_id }}</td>
+            <td style="padding: 8px;">{{ so.product_name }} (x{{ so.quantity }}) — ${{ "%.2f"|format(so.price * so.quantity) }}</td>
+            <td style="padding: 8px;">{{ so.buyer_name }}<br /><small>{{ so.address }}</small></td>
+            <td style="padding: 8px;">{{ so.payment_method }} ({{ so.payment_status }})</td>
+            <td style="padding: 8px;">
+              {% if so.item_status == 'Cancelled' %}
+                <span style="color: #e74c3c; font-weight: 600;">Cancelled</span>
+              {% else %}
+                <form action="/sell/order-status/{{ so.item_id }}" method="POST" style="display: flex; gap: 6px;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                  <select name="item_status" style="padding: 4px;">
+                    <option value="Placed" {{ 'selected' if so.item_status == 'Placed' else '' }}>Placed</option>
+                    <option value="Shipped" {{ 'selected' if so.item_status == 'Shipped' else '' }}>Shipped</option>
+                    <option value="Delivered" {{ 'selected' if so.item_status == 'Delivered' else '' }}>Delivered</option>
+                  </select>
+                  <button type="submit" style="background: #088178; color: #fff; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer;">Update</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </table>
+      {% else %}
+        <p>No orders for your products yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Newsletter Subscribers -->
+    <div style="margin-top: 40px;">
+      <h2 class="section__title" style="margin-bottom: 12px;">Newsletter Subscribers ({{ subscribers|length if subscribers else 0 }})</h2>
+      {% if subscribers %}
+        <table style="width: 100%; border-collapse: collapse; max-width: 700px;">
+          <tr style="border-bottom: 1px solid #ddd; text-align: left;">
+            <th style="padding: 8px;">Email</th>
+            <th style="padding: 8px;">Subscribed On</th>
+            <th style="padding: 8px;">Action</th>
+          </tr>
+          {% for s in subscribers %}
+          <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 8px;">{{ s.email }}</td>
+            <td style="padding: 8px;">{{ s.created_at }}</td>
+            <td style="padding: 8px;">
+              <form action="/sell/subscriber/delete/{{ s.id }}" method="POST" onsubmit="return confirm('Remove {{ s.email }}?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <button type="submit" style="background: #e74c3c; color: #fff; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer;">
+                  Remove
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </table>
+      {% else %}
+        <p>No subscribers yet.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

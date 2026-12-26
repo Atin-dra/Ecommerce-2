@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!--=============== FLATICON ===============-->
+    <link
+      rel="stylesheet"
+      href="https://cdn-uicons.flaticon.com/uicons-regular-straight/css/uicons-regular-straight.css"
+    />
+
+    <!--=============== SWIPER CSS ===============-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css"
+    />
+
+    <!--=============== CSS ===============-->
+    <link rel="stylesheet" href="assets/css/styles.css" />
+
+    <title>Evara - Ecommerce Website</title>
+  </head>
+  <body>
+    <!--=============== HEADER ===============-->
+    <header class="header">
+      <div class="headder__top">
+        <div class="header__container container">
+          <div class="header__contact">
+            <span>(+01) -2345 -6789</span>
+            <span>Our location</span>
+          </div>
+
+          <p class="header__alert-news">
+            Super Values Deals - Save more with coupons
+          </p>
+
+          {% if username %}
+          <span class="header__top-action">
+            Hi, {{ username }} |
+            <a href="/logout" style="color: inherit; text-decoration: underline;">Logout</a>
+          </span>
+          {% else %}
+          <a href="login-register.html" class="header__top-action">
+            Log In / Sign Up
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <nav class="nav container">
+        <a href="index.html" class="nav__logo">
+          <img src="assets/img/logo.svg" alt="Evara" class="nav__logo-img" />
+        </a>
+
+        <div class="nav__menu" id="menu">
+          <ul class="nav__list">
+            <li class="nav__item">
+            <a href="sell.html" class="nav__link">Sell</a></li>
+            <li class="nav__item">
+              <a href="index.html" class="nav__link active-link">Home</a>
+            </li>
+            <li class="nav__item">
+              <a href="shop.html" class="nav__link">Shop</a>
+            </li>
+            <li class="nav__item">
+              <a href="accounts.html" class="nav__link">My Account</a>
+            </li>
+            <li class="nav__item">
+              <a href="compare.html" class="nav__link">Compare ({{ compare_count }})</a>
+            </li>
+            {% if not username %}
+            <li class="nav__item">
+              <a href="login-register.html" class="nav__link">Log In</a>
+            </li>
+            {% endif %}
+          </ul>
+
+          <form action="shop.html" method="GET" class="header__search">
+            <input
+              type="text"
+              name="q"
+              placeholder="Search for items..."
+              class="form__input"
+            />
+            <button type="submit" class="search__btn">
+              <img src="assets/img/search.png" alt="Search" />
+            </button>
+          </form>
+        </div>
+
+        <div class="header__user-actions">
+          <a href="wishlist.html" class="header__action-btn">
+            <img src="assets/img/icon-heart.svg" alt="Wishlist" />
+            <span class="count">{{ wishlist_count }}</span>
+          </a>
+
+          <a href="cart.html" class="header__action-btn">
+            <img src="assets/img/icon-cart.svg" alt="Cart" />
+            <span class="count">{{ cart_count }}</span>
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <!--=============== MAIN ===============-->
+    <main class="main">
+      <!-- Flash Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="container" style="margin-top: 15px;">
+          {% for category, message in messages %}
+          <p style="padding: 10px 15px; border-radius: 5px; margin-bottom: 10px; color: #fff; background-color: {{ '#e74c3c' if category == 'error' else '#088178' }};">
+            {{ message }}
+          </p>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endwith %}
+
+      <!--=============== HOME ===============-->
+      <section class="home section--lg">
+        <div class="home__container container grid">
+          <div class="home__content">
+            <span class="home__subtitle">Hot promotion</span>
+            <h1 class="home__title">
+              Fashion Trending <span>Great Collection</span>
+            </h1>
+            <p class="home__description">
+              Save more with coupons &amp; up to 25% off
+            </p>
+            <a href="shop.html" class="btn">Shop Now</a>
+          </div>
+          <img src="assets/img/home-img.png" alt="Fashion Banner" class="home__img" />
+        </div>
+      </section>
+
+      <!--=============== CATEGORIES ===============-->
+      <section class="categories container section">
+        <h3 class="section__title"><span>Popular</span> Categories</h3>
+
+        <div class="categories__container swiper">
+          <div class="swiper-wrapper">
+            <a href="shop.html?category=T-Shirt" class="category__item swiper-slide">
+              <img src="assets/img/category-1.jpg" alt="T-Shirt" class="category__img" />
+              <h3 class="category__title">T-Shirt</h3>
+            </a>
+
+            <a href="shop.html?category=Bags" class="category__item swiper-slide">
+              <img src="assets/img/category-2.jpg" alt="Bags" class="category__img" />
+              <h3 class="category__title">Bags</h3>
+            </a>
+
+            <a href="shop.html?category=Clothing" class="category__item swiper-slide">
+              <img src="assets/img/category-3.jpg" alt="Sandal" class="category__img" />
+              <h3 class="category__title">Sandal</h3>
+            </a>
+
+            <a href="shop.html?category=Scarf%20Cap" class="category__item swiper-slide">
+              <img src="assets/img/category-4.jpg" alt="Scarf Cap" class="category__img" />
+              <h3 class="category__title">Scarf Cap</h3>
+            </a>
+
+            <a href="shop.html?category=Shoes" class="category__item swiper-slide">
+              <img src="assets/img/category-5.jpg" alt="Shoes" class="category__img" />
+              <h3 class="category__title">Shoes</h3>
+            </a>
+
+            <a href="shop.html?category=Pillowcase" class="category__item swiper-slide">
+              <img src="assets/img/category-6.jpg" alt="Pillowcase" class="category__img" />
+              <h3 class="category__title">Pillowcase</h3>
+            </a>
+
+            <a href="shop.html?category=Clothing" class="category__item swiper-slide">
+              <img src="assets/img/category-7.jpg" alt="Jumpsuit" class="category__img" />
+              <h3 class="category__title">Jumpsuit</h3>
+            </a>
+
+            <a href="shop.html?category=Scarf%20Cap" class="category__item swiper-slide">
+              <img src="assets/img/category-8.jpg" alt="Hats" class="category__img" />
+              <h3 class="category__title">Hats</h3>
+            </a>
+          </div>
+
+          <div class="swiper-button-next">
+            <i class="fi fi-rs-angle-small-right"></i>
+          </div>
+          <div class="swiper-button-prev">
+            <i class="fi fi-rs-angle-small-left"></i>
+          </div>
+        </div>
+      </section>
+
+      <!--=============== PRODUCTS (DYNAMIC FROM DATABASE) ===============-->
+      <section class="products section container">
+        <div class="tab__btns">
+          <span class="tab__btn active-tab" data-target="#featured">Featured</span>
+          <span class="tab__btn" data-target="#Popular">Popular</span>
+          <span class="tab__btn" data-target="#new-added">New Added</span>
+        </div>
+
+        <div class="tab__itms">
+          <!-- FEATURED TAB -->
+          <div class="tab__item active-tab" content id="featured">
+            <div class="products__container grid">
+              {% for p in featured %}
+              <div class="product__item">
+                <div class="product__banner">
+                  <a href="details.html?id={{ p.id }}" class="product__images">
+                    <img src="{{ p.image }}" alt="{{ p.name }}" class="product__img default" />
+                    <img src="{{ p.image_hover }}" alt="{{ p.name }}" class="product__img hover" />
+                  </a>
+                  <div class="product__actions">
+                    <a href="details.html?id={{ p.id }}" class="action__btn" aria-label="Quick view">
+                      <i class="fi fi-rs-eye"></i>
+                    </a>
+                    <form action="/wishlist/add/{{ p.id }}" method="POST" style="display: inline;">
+                      <button type="submit" class="action__btn" aria-label="Add To Wishlist">
+                        <i class="fi fi-rs-heart"></i>
+                      </button>
+                    </form>
+                    <form action="/compare/add/{{ p.id }}" method="POST" style="display: inline;">
+                      <button type="submit" class="action__btn" aria-label="Compare">
+                        <i class="fi fi-rs-shuffle"></i>
+                      </button>
+                    </form>
+                  </div>
+                  {% if p.badge %}
+                  <div class="product__badge light-pink">{{ p.badge }}</div>
+                  {% endif %}
+                </div>
+                <div class="product__content">
+                  <span class="product__category">{{ p.category }}</span>
+                  <a href="details.html?id={{ p.id }}">
+                    <h3 class="product__title">{{ p.name }}</h3>
+                  </a>
+                  <div class="product__rating">
+                    <i class="fi fi-rs-star"></i>
+                    <i class="fi fi-rs-star"></i>
+                    <i class="fi fi-rs-star"></i>
+                    <i class="fi fi-rs-star"></i>
+                    <i class="fi fi-rs-star"></i>
+                  </div>
+                  <div class="product__price flex">
+                    <span class="new__price">${{ "%.2f"|format(p.price) }}</span>
+                    {% if p.old_price %}
+                    <span class="old__price">${{ "%.2f"|format(p.old_price) }}</span>
+                    {% endif %}
+                  </div>
+                  <form action="/cart/add/{{ p.id }}" method="POST">
+                    <button type="submit" class="action__btn cart__btn" aria-label="Add To Cart">
+                      <i class="fi fi-rs-shopping-bag-add"></i>
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- POPULAR TAB -->
+          <div class="tab__item" content id="Popular">
+            <div class="products__container grid">
+              {% for p in popular %}
+              <div class="product__item">
+                <div class="product__banner">
+                  <a href="details.html?id={{ p.id }}" class="product__images">
+                    <img src="{{ p.image }}" alt="{{ p.name }}" class="product__img default" />
+                    <img src="{{ p.image_hover }}" alt="{{ p.name }}" class="product__img hover" />
+                  </a>
+                  <div class="product__actions">
+                    <a href="details.html?id={{ p.id }}" class="action__btn" aria-label="Quick view">
+                      <i class="fi fi-rs-eye"></i>
+                    </a>
+                    <form action="/wishlist/add/{{ p.id }}" method="POST" style="display: inline;">
+                      <button type="submit" class="action__btn" aria-label="Add To Wishlist">
+                        <i class="fi fi-rs-heart"></i>
+                      </button>
+                    </form>
+                    <form action="/compare/add/{{ p.id }}" method="POST" style="display: inline;">
+                      <button type="submit" class="action__btn" aria-label="Compare">
+                        <i class="fi fi-rs-shuffle"></i>
+                      </button>
+                    </form>
+                  </div>
+                  {% if p.badge %}
+                  <div class="product__badge light-green">{{ p.badge }}</div>
+                  {% endif %}
+                </div>
+                <div class="product__content">
+                  <span class="product__category">{{ p.category }}</span>
+                  <a href="details.html?id={{ p.id }}">
+                    <h3 class="product__title">{{ p.name }}</h3>
+                  </a>
+                  <div class="product__rating">
+                    <i class="fi fi-rs-star"></i>
+                    <i class="fi fi-rs-star"></i>
+                    <i class="fi fi-rs-star"></i>
+                    <i class="fi fi-rs-star"></i>
+                    <i class="fi fi-rs-star"></i>
+                  </div>
+                  <div class="product__price flex">
+                    <span class="new__price">${{ "%.2f"|format(p.price) }}</span>
+                    {% if p.old_price %}
+                    <span class="old__price">${{ "%.2f"|format(p.old_price) }}</span>
+                    {% endif %}
+                  </div>
+                  <form action="/cart/add/{{ p.id }}" method="POST">
+                    <button type="submit" class="action__btn cart__btn" aria-label="Add To Cart">
+                      <i class="fi fi-rs-shopping-bag-add"></i>
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- NEW ADDED TAB -->
+          <div class="tab__item" content id="new-added">
+            <div class="products__container grid">
+              {% for p in new_added %}
+              <div class="product__item">
+                <div class="product__banner">
+                  <a href="details.html?id={{ p.id }}" class="product__images">
+                    <img src="{{ p.image }}" alt="{{ p.name }}" class="product__img default" />
+                    <img src="{{ p.image_hover }}" alt="{{ p.name }}" class="product__img hover" />
+                  </a>
+                  <div class="product__actions">
+                    <a href="details.html?id={{ p.id }}" class="action__btn" aria-label="Quick view">
+                      <i class="fi fi-rs-eye"></i>
+                    </a>
+                    <form action="/wishlist/add/{{ p.id }}" method="POST" style="display: inline;">
+                      <button type="submit" class="action__btn" aria-label="Add To Wishlist">
+                        <i class="fi fi-rs-heart"></i>
+                      </button>
+                    </form>
+                    <form action="/compare/add/{{ p.id }}" method="POST" style="display: inline;">
+                      <button type="submit" class="action__btn" aria-label="Compare">
+                        <i class="fi fi-rs-shuffle"></i>
+                      </button>
+                    </form>
+                  </div>
+                  {% if p.badge %}
+                  <div class="product__badge light-blue">{{ p.badge }}</div>
+                  {% endif %}
+                </div>
+                <div class="product__content">
+                  <span class="product__category">{{ p.category }}</span>
+                  <a href="details.html?id={{ p.id }}">
+                    <h3 class="product__title">{{ p.name }}</h3>
+                  </a>
+                  <div class="product__rating">
+                    <i class="fi fi-rs-star"></i>
+                    <i class="fi fi-rs-star"></i>
+                    <i class="fi fi-rs-star"></i>
+                    <i class="fi fi-rs-star"></i>
+                    <i class="fi fi-rs-star"></i>
+                  </div>
+                  <div class="product__price flex">
+                    <span class="new__price">${{ "%.2f"|format(p.price) }}</span>
+                    {% if p.old_price %}
+                    <span class="old__price">${{ "%.2f"|format(p.old_price) }}</span>
+                    {% endif %}
+                  </div>
+                  <form action="/cart/add/{{ p.id }}" method="POST">
+                    <button type="submit" class="action__btn cart__btn" aria-label="Add To Cart">
+                      <i class="fi fi-rs-shopping-bag-add"></i>
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!--=============== DEALS ===============-->
+      <section class="deals section">
+        <div class="deals__container container grid">
+          <div class="deals__item">
+            <div class="deals__group">
+              <h3 class="deals__brand">Deals of the Day</h3>
+              <span class="deals__category">Limited quantities.</span>
+            </div>
+            <h4 class="deals__title">Tropical Summer Set</h4>
+            <div class="deals__price flex">
+              <span class="new__price">$139.00</span>
+              <span class="old__price">$160.00</span>
+            </div>
+            <div class="deals__group">
+              <p class="deals__countdown-text">Hurry Up! Offer End In:</p>
+              <div class="countdown">
+                <div class="countdown__amount">
+                  <p class="countdown__period">02</p>
+                  <span class="unit">Days</span>
+                </div>
+                <div class="countdown__amount">
+                  <p class="countdown__period">22</p>
+                  <span class="unit">Hours</span>
+                </div>
+                <div class="countdown__amount">
+                  <p class="countdown__period">57</p>
+                  <span class="unit">Mins</span>
+                </div>
+                <div class="countdown__amount">
+                  <p class="countdown__period">24</p>
+                  <span class="unit">Sec</span>
+                </div>
+              </div>
+            </div>
+            <div class="deals__btn">
+              <a href="details.html?id=9" class="btn btn--md">Shop Now</a>
+            </div>
+          </div>
+
+          <div class="deals__item">
+            <div class="deals__group">
+              <h3 class="deals__brand">Women Clothing</h3>
+              <span class="deals__category">Limited quantities.</span>
+            </div>
+            <h4 class="deals__title">Vintage Floral Maxi Dress</h4>
+            <div class="deals__price flex">
+              <span class="new__price">$199.00</span>
+              <span class="old__price">$248.50</span>
+            </div>
+            <div class="deals__group">
+              <p class="deals__countdown-text">Hurry Up! Offer End In:</p>
+              <div class="countdown">
+                <div class="countdown__amount">
+                  <p class="countdown__period">02</p>
+                  <span class="unit">Days</span>
+                </div>
+                <div class="countdown__amount">
+                  <p class="countdown__period">22</p>
+                  <span class="unit">Hours</span>
+                </div>
+                <div class="countdown__amount">
+                  <p class="countdown__period">57</p>
+                  <span class="unit">Mins</span>
+                </div>
+                <div class="countdown__amount">
+                  <p class="countdown__period">24</p>
+                  <span class="unit">Sec</span>
+                </div>
+              </div>
+            </div>
+            <div class="deals__btn">
+              <a href="details.html?id=11" class="btn btn--md">Shop Now</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!--=============== NEW ARRIVALS ===============-->
+      <section class="new__arrivals container section">
+        <h3 class="section__title"><span>New</span> Arrivals</h3>
+
+        <div class="new__container swiper">
+          <div class="swiper-wrapper">
+            {% for p in featured + new_added %}
+            <div class="product__item swiper-slide">
+              <div class="product__banner">
+                <a href="details.html?id={{ p.id }}" class="product__images">
+                  <img src="{{ p.image }}" alt="{{ p.name }}" class="product__img default" />
+                  <img src="{{ p.image_hover }}" alt="{{ p.name }}" class="product__img hover" />
+                </a>
+                <div class="product__actions">
+                  <a href="details.html?id={{ p.id }}" class="action__btn" aria-label="Quick view">
+                    <i class="fi fi-rs-eye"></i>
+                  </a>
+                  <form action="/wishlist/add/{{ p.id }}" method="POST" style="display: inline;">
+                    <button type="submit" class="action__btn" aria-label="Add To Wishlist">
+                      <i class="fi fi-rs-heart"></i>
+                    </button>
+                  </form>
+                  <form action="/compare/add/{{ p.id }}" method="POST" style="display: inline;">
+                    <button type="submit" class="action__btn" aria-label="Compare">
+                      <i class="fi fi-rs-shuffle"></i>
+                    </button>
+                  </form>
+                </div>
+                {% if p.badge %}
+                <div class="product__badge light-pink">{{ p.badge }}</div>
+                {% endif %}
+              </div>
+              <div class="product__content">
+                <span class="product__category">{{ p.category }}</span>
+                <a href="details.html?id={{ p.id }}">
+                  <h3 class="product__title">{{ p.name }}</h3>
+                </a>
+                <div class="product__price flex">
+                  <span class="new__price">${{ "%.2f"|format(p.price) }}</span>
+                  {% if p.old_price %}
+                  <span class="old__price">${{ "%.2f"|format(p.old_price) }}</span>
+                  {% endif %}
+                </div>
+                <form action="/cart/add/{{ p.id }}" method="POST">
+                  <button type="submit" class="action__btn cart__btn" aria-label="Add To Cart">
+                    <i class="fi fi-rs-shopping-bag-add"></i>
+                  </button>
+                </form>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="swiper-button-next">
+            <i class="fi fi-rs-angle-small-right"></i>
+          </div>
+          <div class="swiper-button-prev">
+            <i class="fi fi-rs-angle-small-left"></i>
+          </div>
+        </div>
+      </section>
+
+      <!--=============== SHOWCASE (ALL LINKED BY PRODUCT ID) ===============-->
+      <section class="showcase section">
+        <div class="showcase__container container grid">
+          <div class="showcase__wrapper">
+            <h3 class="section__title">Hot Releases</h3>
+
+            <div class="showcase__item">
+              <a href="details.html?id=12" class="showcase__img-box">
+                <img src="assets/img/showcase-img-1.jpg" alt="Leather Everyday Tote" class="showcase__img" />
+              </a>
+              <div class="showcase__content">
+                <a href="details.html?id=12">
+                  <h4 class="showcase__title">Leather Everyday Tote</h4>
+                </a>
+                <div class="showcase__price flex">
+                  <span class="new__price">$215.00</span>
+                  <span class="old__price">$248.50</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="showcase__item">
+              <a href="details.html?id=13" class="showcase__img-box">
+                <img src="assets/img/showcase-img-2.jpg" alt="Botanical Throw Pillowcase" class="showcase__img" />
+              </a>
+              <div class="showcase__content">
+                <a href="details.html?id=13">
+                  <h4 class="showcase__title">Botanical Throw Pillowcase</h4>
+                </a>
+                <div class="showcase__price flex">
+                  <span class="new__price">$48.00</span>
+                  <span class="old__price">$65.00</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="showcase__item">
+              <a href="details.html?id=14" class="showcase__img-box">
+                <img src="assets/img/showcase-img-3.jpg" alt="Mustard Mini Backpack" class="showcase__img" />
+              </a>
+              <div class="showcase__content">
+                <a href="details.html?id=14">
+                  <h4 class="showcase__title">Mustard Mini Backpack</h4>
+                </a>
+                <div class="showcase__price flex">
+                  <span class="new__price">$145.00</span>
+                  <span class="old__price">$175.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="showcase__wrapper">
+            <h3 class="section__title">Deals &amp; Outlet</h3>
+
+            <div class="showcase__item">
+              <a href="details.html?id=5" class="showcase__img-box">
+                <img src="assets/img/showcase-img-4.jpg" alt="Boho Paisley Scarf Cap" class="showcase__img" />
+              </a>
+              <div class="showcase__content">
+                <a href="details.html?id=5">
+                  <h4 class="showcase__title">Boho Paisley Scarf Cap</h4>
+                </a>
+                <div class="showcase__price flex">
+                  <span class="new__price">$172.00</span>
+                  <span class="old__price">$245.80</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="showcase__item">
+              <a href="details.html?id=10" class="showcase__img-box">
+                <img src="assets/img/showcase-img-5.jpg" alt="Fish Print Patched Tee" class="showcase__img" />
+              </a>
+              <div class="showcase__content">
+                <a href="details.html?id=10">
+                  <h4 class="showcase__title">Fish Print Patched Tee</h4>
+                </a>
+                <div class="showcase__price flex">
+                  <span class="new__price">$129.00</span>
+                  <span class="old__price">$155.00</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="showcase__item">
+              <a href="details.html?id=6" class="showcase__img-box">
+                <img src="assets/img/showcase-img-6.jpg" alt="Dark Floral Resort Shirt" class="showcase__img" />
+              </a>
+              <div class="showcase__content">
+                <a href="details.html?id=6">
+                  <h4 class="showcase__title">Dark Floral Resort Shirt</h4>
+                </a>
+                <div class="showcase__price flex">
+                  <span class="new__price">$191.70</span>
+                  <span class="old__price">$245.80</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="showcase__wrapper">
+            <h3 class="section__title">Top Selling</h3>
+
+            <div class="showcase__item">
+              <a href="details.html?id=3" class="showcase__img-box">
+                <img src="assets/img/showcase-img-7.jpg" alt="Classic Trail Sneakers" class="showcase__img" />
+              </a>
+              <div class="showcase__content">
+                <a href="details.html?id=3">
+                  <h4 class="showcase__title">Classic Trail Sneakers</h4>
+                </a>
+                <div class="showcase__price flex">
+                  <span class="new__price">$238.85</span>
+                  <span class="old__price">$245.80</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="showcase__item">
+              <a href="details.html?id=11" class="showcase__img-box">
+                <img src="assets/img/showcase-img-8.jpg" alt="Vintage Floral Maxi Dress" class="showcase__img" />
+              </a>
+              <div class="showcase__content">
+                <a href="details.html?id=11">
+                  <h4 class="showcase__title">Vintage Floral Maxi Dress</h4>
+                </a>
+                <div class="showcase__price flex">
+                  <span class="new__price">$199.00</span>
+                  <span class="old__price">$248.50</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="showcase__item">
+              <a href="details.html?id=8" class="showcase__img-box">
+                <img src="assets/img/showcase-img-9.jpg" alt="Colorblock Corduroy Jacket" class="showcase__img" />
+              </a>
+              <div class="showcase__content">
+                <a href="details.html?id=8">
+                  <h4 class="showcase__title">Colorblock Corduroy Jacket</h4>
+                </a>
+                <div class="showcase__price flex">
+                  <span class="new__price">$265.00</span>
+                  <span class="old__price">$295.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="showcase__wrapper">
+            <h3 class="section__title">Trendy</h3>
+
+            <div class="showcase__item">
+              <a href="details.html?id=12" class="showcase__img-box">
+                <img src="assets/img/showcase-img-1.jpg" alt="Leather Everyday Tote" class="showcase__img" />
+              </a>
+              <div class="showcase__content">
+                <a href="details.html?id=12">
+                  <h4 class="showcase__title">Leather Everyday Tote</h4>
+                </a>
+                <div class="showcase__price flex">
+                  <span class="new__price">$215.00</span>
+                  <span class="old__price">$248.50</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="showcase__item">
+              <a href="details.html?id=13" class="showcase__img-box">
+                <img src="assets/img/showcase-img-2.jpg" alt="Botanical Throw Pillowcase" class="showcase__img" />
+              </a>
+              <div class="showcase__content">
+                <a href="details.html?id=13">
+                  <h4 class="showcase__title">Botanical Throw Pillowcase</h4>
+                </a>
+                <div class="showcase__price flex">
+                  <span class="new__price">$48.00</span>
+                  <span class="old__price">$65.00</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="showcase__item">
+              <a href="details.html?id=14" class="showcase__img-box">
+                <img src="assets/img/showcase-img-3.jpg" alt="Mustard Mini Backpack" class="showcase__img" />
+              </a>
+              <div class="showcase__content">
+                <a href="details.html?id=14">
+                  <h4 class="showcase__title">Mustard Mini Backpack</h4>
+                </a>
+                <div class="showcase__price flex">
+                  <span class="new__price">$145.00</span>
+                  <span class="old__price">$175.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!--=============== NEWSLETTER ===============-->
+      <section class="newsletter"></section>
+    </main>
+
+    <!--=============== FOOTER ===============-->
+    <footer class="footer"></footer>
+
+    <!--=============== SWIPER JS ===============-->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
+
+    <!--=============== MAIN JS ===============-->
+    <script src="assets/js/main.js"></script>
+    <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const countdowns = document.querySelectorAll(".countdown");
+
+    // Set offer end times (days, hours, mins from now, saved in localStorage so refreshing doesn't reset them)
+    countdowns.forEach((countdown, index) => {
+      const storageKey = `evara_deal_end_${index}`;
+      let endTime = localStorage.getItem(storageKey);
+
+      if (!endTime || Number(endTime) <= Date.now()) {
+        // Default: 2 days, 22 hours, 57 minutes from now
+        const offsetMs =
+          index === 0
+            ? ((2 * 24 + 22) * 60 + 57) * 60 * 1000
+            : ((3 * 24 + 12) * 60 + 30) * 60 * 1000;
+        endTime = Date.now() + offsetMs;
+        localStorage.setItem(storageKey, endTime);
+      } else {
+        endTime = Number(endTime);
+      }
+
+      const periods = countdown.querySelectorAll(".countdown__period");
+      if (periods.length < 4) return;
+
+      const updateTimer = () => {
+        const remaining = endTime - Date.now();
+
+        if (remaining <= 0) {
+          periods[0].textContent = "00";
+          periods[1].textContent = "00";
+          periods[2].textContent = "00";
+          periods[3].textContent = "00";
+          return;
+        }
+
+        const days = Math.floor(remaining / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((remaining / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((remaining / (1000 * 60)) % 60);
+        const secs = Math.floor((remaining / 1000) % 60);
+
+        periods[0].textContent = String(days).padStart(2, "0");
+        periods[1].textContent = String(hours).padStart(2, "0");
+        periods[2].textContent = String(mins).padStart(2, "0");
+        periods[3].textContent = String(secs).padStart(2, "0");
+      };
+
+      updateTimer();
+      setInterval(updateTimer, 1000);
+    });
+  });
+</script>
+  </body>
+</html>
